@@ -1,7 +1,6 @@
-Webmin:     https://[$ipaddr6]:12321
+Admin:      the access network: confconsole, Instance, Admin access
 SSH/SFTP:   root@$ipaddr6 (port 22)
 Redis:      redis-cli -h ::1 -p 6379 --user admin
 
-Webmin:     https://$ipaddr:12321
 SSH/SFTP:   root@$ipaddr (port 22)
 Redis:      redis-cli -h 127.0.0.1 -p 6379 --user admin

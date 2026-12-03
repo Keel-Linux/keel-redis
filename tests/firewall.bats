@@ -7,7 +7,7 @@
 # mesh port in the manifest, so it is not in this list. Keel Core has no
 # web shell on 12320 (TurnKey removed shellinabox in 18.0), so 12320 is
 # not in it either. The services screen of confconsole names only what the
-# image has. The same tests are in keel-mariadb (#40).
+# image has, and names Webmin by the access network, not by an address. The same tests are in keel-mariadb (#40).
 
 bats_require_minimum_version 1.5.0
 
@@ -43,8 +43,18 @@ incoming() {
     run ! grep -q ':12320' "$SERVICES"
 }
 
-@test "services: Webmin, SSH and Redis, for both address families" {
-    [ "$(grep -c '^Webmin: ' "$SERVICES")" -eq 2 ]
+@test "services: SSH and Redis for both address families, the access network once" {
     [ "$(grep -c '^SSH/SFTP: ' "$SERVICES")" -eq 2 ]
     [ "$(grep -c '^Redis: ' "$SERVICES")" -eq 2 ]
+    [ "$(grep -c '^Admin: ' "$SERVICES")" -eq 1 ]
+}
+
+# Webmin answers only on the access network of the administrators (decision
+# 0098, keel-core 0.1.5): the screen names the access network and the
+# confconsole screen that adds a computer to it, as Core's does, and no
+# outside address of Webmin
+@test "services: no outside address of Webmin, the Admin access screen instead" {
+    run ! grep -q ':12321' "$SERVICES"
+    run ! grep -q '^Webmin:' "$SERVICES"
+    grep -qx 'Admin:      the access network: confconsole, Instance, Admin access' "$SERVICES"
 }
